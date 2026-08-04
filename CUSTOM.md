@@ -1,7 +1,7 @@
 # justperson94 Deskflow custom build
 
 This fork stays protocol-compatible with upstream Deskflow and adds optional
-macOS client reliability controls.
+macOS client reliability controls plus Linux X11 image clipboard fixes.
 
 ## Custom options
 
@@ -19,6 +19,21 @@ memory growth issue.
 
 The fork also releases the macOS Pasteboard reference when a client screen is
 destroyed.
+
+## Image clipboard reliability
+
+The Linux X11 clipboard backend preserves complete V4/V5 DIB headers instead
+of assuming every image has a 40-byte header. This fixes blank or corrupt
+images copied from macOS. It also reads and advertises the `image/png` target,
+so Linux applications that do not provide `image/bmp` can still exchange
+copied images with macOS.
+
+This synchronizes image pixels placed on the clipboard, such as screenshots or
+an application's **Copy Image** command. It does not transfer image files.
+
+Deskflow's server clipboard limit defaults to 3 MiB, while clipboard bitmaps
+are often uncompressed. Increase **Configure Server > Advanced > Clipboard
+size limit** to 30-50 MiB when sharing large or high-DPI screenshots.
 
 ## Sync with upstream
 

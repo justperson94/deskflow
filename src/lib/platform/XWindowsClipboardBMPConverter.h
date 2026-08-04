@@ -16,6 +16,12 @@ public:
   explicit XWindowsClipboardBMPConverter(Display *display);
   ~XWindowsClipboardBMPConverter() override = default;
 
+  //! Add a BMP file header to Deskflow's headerless DIB representation.
+  static std::string dibToBmp(const std::string &dib);
+
+  //! Remove a BMP file header while preserving the complete DIB header.
+  static std::string bmpToDib(const std::string &bmp);
+
   // IXWindowsClipboardConverter overrides
   IClipboard::Format getFormat() const override;
   Atom getAtom() const override;
