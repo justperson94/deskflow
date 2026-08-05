@@ -818,10 +818,10 @@ void MainWindow::setTrayIcon()
   // Status notifier hosts outside a Flatpak sandbox can resolve an icon name
   // to a stale or incomplete host-side cache. Sending the embedded icon makes
   // registration self-contained and keeps the full Deskflow mark visible.
-  auto icon = QIcon(fallbackPath.arg(kAppId, iconMode(), themeIcon));
+  auto embeddedIcon = QIcon(fallbackPath.arg(kAppId, iconMode(), themeIcon));
   if (symbolic)
-    icon.setIsMask(true);
-  m_trayIcon->setIcon(icon);
+    embeddedIcon.setIsMask(true);
+  m_trayIcon->setIcon(embeddedIcon);
   return;
 #endif
 
