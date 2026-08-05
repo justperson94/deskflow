@@ -42,7 +42,7 @@ constexpr size_t kBytesPerMiB = 1024 * kBytesPerKiB;
 
 size_t toBytesSaturated(qulonglong value, size_t unit)
 {
-  const auto maximum = std::numeric_limits<size_t>::max();
+  const auto maximum = (std::numeric_limits<size_t>::max)();
   return value > maximum / unit ? maximum : static_cast<size_t>(value) * unit;
 }
 
@@ -359,7 +359,7 @@ void Client::setOptions(const OptionsList &options)
       if (index != options.end()) {
         m_maximumClipboardSize = *index;
         const auto serverReceiveLimit = toBytesSaturated(m_maximumClipboardSize, kBytesPerKiB);
-        m_maximumClipboardReceiveSize = std::min(m_maximumClipboardReceiveSizeLimit, serverReceiveLimit);
+        m_maximumClipboardReceiveSize = (std::min)(m_maximumClipboardReceiveSizeLimit, serverReceiveLimit);
         LOG_INFO(
             "clipboard limits: server=%zu KiB, local receive ceiling=%zu MiB, effective receive=%zu KiB",
             m_maximumClipboardSize, m_maximumClipboardReceiveSizeLimit / kBytesPerMiB,
