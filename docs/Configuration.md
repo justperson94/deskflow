@@ -103,7 +103,7 @@ This section contains options used by the GUI it will begin with `[gui]`
 | closeReminder                  | `true` or `false` | Used to track if we have shown the reminder that when you close the app it remain running in the background  [default: true]|
 | closeToTray                    | `true` or `false` | When `true` the gui will run in the systemTray when its closed [default: true] |
 | logExpanded                    | `true` or `false` | Should the log section of the GUI be opened [default: false] |
-| symbolicTrayIcon               | `true` or `false` | When true use the monocolor (symbolic) icon false uses a colorful icon for the tray [default: true] |
+| symbolicTrayIcon               | `true` or `false` | When true use the monocolor (symbolic) icon; false uses a colorful icon for the tray [default: false on Linux, true elsewhere] |
 | windowGeometry                 | QRect             | Geometry of the window used to restore the window geometry after exiting the app |
 | showGenericClientFailureDialog | `true` or `false` | When `true` client connection errors will not show popup error messages [default: true] |
 | shownFirstConnectedMessage     | `true` or `false` | When `true` GUI has shown the user the message for connecting the first time [default: false] |

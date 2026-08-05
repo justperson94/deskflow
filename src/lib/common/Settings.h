@@ -352,7 +352,6 @@ private:
     , Settings::Gui::CloseToTray
     , Settings::Gui::CloseReminder
     , Settings::Gui::LogExpanded
-    , Settings::Gui::SymbolicTrayIcon
     , Settings::Security::TlsEnabled
     , Settings::Security::CheckPeers
     , Settings::Server::EnableClipboard

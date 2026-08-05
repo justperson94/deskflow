@@ -35,6 +35,14 @@ Deskflow's server clipboard limit defaults to 3 MiB, while clipboard bitmaps
 are often uncompressed. Increase **Configure Server > Advanced > Clipboard
 size limit** to 30-50 MiB when sharing large or high-DPI screenshots.
 
+## Linux tray icon
+
+Linux builds default to the colorful Deskflow tray icon and send the embedded
+SVG directly to the status notifier host. This avoids stale host-side icon
+caches when Deskflow runs in a Flatpak sandbox and keeps the full three-wave
+mark visible. The tray entry is registered automatically when the GUI starts;
+the desktop still needs status notifier support, such as Ubuntu AppIndicators.
+
 ## Sync with upstream
 
 The local checkout uses these remotes:

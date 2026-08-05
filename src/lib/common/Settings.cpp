@@ -169,6 +169,17 @@ QString Settings::cleanComputerName(const QString &name)
 
 QVariant Settings::defaultValue(const QString &key)
 {
+  if (key == Gui::SymbolicTrayIcon) {
+#ifdef Q_OS_LINUX
+    // Linux status notifier hosts do not render symbolic icons consistently,
+    // especially when the app is sandboxed. Prefer the embedded colorful icon
+    // so the tray entry is recognizable on first launch.
+    return false;
+#else
+    return true;
+#endif
+  }
+
   if (m_defaultFalseValues.contains(key))
     return false;
 

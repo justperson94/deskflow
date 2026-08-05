@@ -765,6 +765,7 @@ void MainWindow::setupTrayIcon()
   trayMenu->insertSeparator(m_actionMinimize);
   trayMenu->insertSeparator(m_actionTrayQuit);
   m_trayIcon->setContextMenu(trayMenu);
+  m_trayIcon->setToolTip(kAppName);
 
   setTrayIcon();
   m_trayIcon->show();
@@ -808,16 +809,29 @@ void MainWindow::setTrayIcon()
 {
   static const auto fallbackPath = QStringLiteral(":/icons/%1-%2/apps/64/%3");
 
+  const bool symbolic = Settings::value(Settings::Gui::SymbolicTrayIcon).toBool();
   QString themeIcon = kRevFqdnName;
-  if (!Settings::value(Settings::Gui::SymbolicTrayIcon).toBool()) {
+  if (symbolic)
+    themeIcon.append(QStringLiteral("-symbolic"));
+
+#if defined(Q_OS_LINUX)
+  // Status notifier hosts outside a Flatpak sandbox can resolve an icon name
+  // to a stale or incomplete host-side cache. Sending the embedded icon makes
+  // registration self-contained and keeps the full Deskflow mark visible.
+  auto icon = QIcon(fallbackPath.arg(kAppId, iconMode(), themeIcon));
+  if (symbolic)
+    icon.setIsMask(true);
+  m_trayIcon->setIcon(icon);
+  return;
+#endif
+
+  if (!symbolic) {
     if (deskflow::platform::isMac())
       m_trayIcon->setIcon(QIcon::fromTheme(themeIcon));
     else
       m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, QStringLiteral("dark"), themeIcon)));
     return;
   }
-
-  themeIcon.append(QStringLiteral("-symbolic"));
 
   if (deskflow::platform::isWindows()) {
     QSettings settings(
