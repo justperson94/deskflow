@@ -217,6 +217,22 @@ p, li { white-space: pre-wrap; }
         <source> MiB</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The effective receive limit is the lower of this safety limit and the server limit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum receive size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FingerprintDialog</name>

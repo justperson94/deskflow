@@ -30,8 +30,23 @@
 
 #include <QMetaEnum>
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
+
+namespace {
+
+constexpr size_t kBytesPerKiB = 1024;
+constexpr size_t kBytesPerMiB = 1024 * kBytesPerKiB;
+
+size_t toBytesSaturated(qulonglong value, size_t unit)
+{
+  const auto maximum = std::numeric_limits<size_t>::max();
+  return value > maximum / unit ? maximum : static_cast<size_t>(value) * unit;
+}
+
+} // namespace
 
 //
 // Client
@@ -60,9 +75,10 @@ Client::Client(
       m_screen(screen),
       m_events(events),
       m_useSecureNetwork(Settings::value(Settings::Security::TlsEnabled).toBool()),
-      m_maximumClipboardReceiveSize(
-          static_cast<size_t>(Settings::value(Settings::Server::ClipboardSize).toUInt()) * 1024 * 1024
-      )
+      m_maximumClipboardReceiveSizeLimit(
+          toBytesSaturated(Settings::value(Settings::Client::ClipboardReceiveLimitMb).toULongLong(), kBytesPerMiB)
+      ),
+      m_maximumClipboardReceiveSize(m_maximumClipboardReceiveSizeLimit)
 {
   assert(m_socketFactory != nullptr);
   assert(m_screen != nullptr);
@@ -342,6 +358,13 @@ void Client::setOptions(const OptionsList &options)
       index++;
       if (index != options.end()) {
         m_maximumClipboardSize = *index;
+        const auto serverReceiveLimit = toBytesSaturated(m_maximumClipboardSize, kBytesPerKiB);
+        m_maximumClipboardReceiveSize = std::min(m_maximumClipboardReceiveSizeLimit, serverReceiveLimit);
+        LOG_INFO(
+            "clipboard limits: server=%zu KiB, local receive ceiling=%zu MiB, effective receive=%zu KiB",
+            m_maximumClipboardSize, m_maximumClipboardReceiveSizeLimit / kBytesPerMiB,
+            m_maximumClipboardReceiveSize / kBytesPerKiB
+        );
       }
     } else if (id == kOptionRelativeMouseMoves) {
       index++;

@@ -269,20 +269,29 @@ void ClipboardChunksTests::assembleRejectsDataBeyondExpectedSize()
   QVERIFY(!state.active);
 }
 
-void ClipboardChunksTests::assembleRejectsExpectedSizeBeyondLimit()
+void ClipboardChunksTests::assembleDiscardsExpectedSizeBeyondLimit()
 {
   MemoryStream stream;
   stream.push(encodeClipboardMsg(0, 7, ChunkType::DataStart, "8"));
+  stream.push(encodeClipboardMsg(0, 7, ChunkType::DataChunk, "ABCD"));
+  stream.push(encodeClipboardMsg(0, 7, ChunkType::DataChunk, "EFGH"));
+  stream.push(encodeClipboardMsg(0, 7, ChunkType::DataEnd, ""));
 
   std::string cached;
   ClipboardID id = kClipboardEnd;
   uint32_t seq = 0;
   ClipboardChunkAssemblyState state;
 
-  QCOMPARE(ClipboardChunk::assemble(&stream, cached, id, seq, state, 4), TransferState::Error);
+  QCOMPARE(ClipboardChunk::assemble(&stream, cached, id, seq, state, 4), TransferState::Started);
+  QVERIFY(state.discarding);
+  QCOMPARE(ClipboardChunk::assemble(&stream, cached, id, seq, state, 4), TransferState::InProgress);
+  QCOMPARE(ClipboardChunk::assemble(&stream, cached, id, seq, state, 4), TransferState::InProgress);
+  QCOMPARE(ClipboardChunk::assemble(&stream, cached, id, seq, state, 4), TransferState::Discarded);
   QVERIFY(cached.empty());
-  QCOMPARE(ClipboardChunk::getExpectedSize(state), static_cast<size_t>(0));
+  QCOMPARE(ClipboardChunk::getExpectedSize(state), static_cast<size_t>(8));
+  QCOMPARE(state.receivedSize, static_cast<size_t>(8));
   QVERIFY(!state.active);
+  QVERIFY(!state.discarding);
 }
 
 QTEST_MAIN(ClipboardChunksTests)

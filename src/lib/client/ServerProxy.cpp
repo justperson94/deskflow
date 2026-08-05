@@ -564,6 +564,8 @@ void ServerProxy::setClipboard()
     m_clipboardDataCached.shrink_to_fit();
 
     LOG_INFO("clipboard was updated");
+  } else if (r == TransferState::Discarded) {
+    LOG_WARN("clipboard was ignored because it exceeds the receive limit");
   } else if (r == TransferState::Error) {
     requestDisconnect("invalid clipboard data from server");
   }

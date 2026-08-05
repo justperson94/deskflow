@@ -227,6 +227,9 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Client::MemoryWatchdogLimitMb)
     return 1024;
 
+  if (key == Client::ClipboardReceiveLimitMb)
+    return 100;
+
   if (key == Server::Protocol)
     return networkProtocolToOption(NetworkProtocol::Barrier);
 

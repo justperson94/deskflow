@@ -1,7 +1,8 @@
 # justperson94 Deskflow custom build
 
 This fork stays protocol-compatible with upstream Deskflow and adds optional
-macOS client reliability controls plus Linux X11 image clipboard fixes.
+macOS client reliability controls plus cross-platform clipboard safeguards and
+Linux X11 image clipboard fixes.
 
 ## Custom options
 
@@ -33,7 +34,13 @@ an application's **Copy Image** command. It does not transfer image files.
 
 Deskflow's server clipboard limit defaults to 3 MiB, while clipboard bitmaps
 are often uncompressed. Increase **Configure Server > Advanced > Clipboard
-size limit** to 30-50 MiB when sharing large or high-DPI screenshots.
+size limit** when sharing large or high-DPI screenshots. Clients apply the
+lower of that server limit and **Client Configuration > Clipboard > Maximum
+receive size**, whose default safety ceiling is 100 MiB.
+
+Clipboard data over the effective limit is drained without being retained in
+memory and then ignored. It no longer disconnects the client, so mouse and
+keyboard sharing continue even when an image is too large to synchronize.
 
 ## Linux tray icon
 

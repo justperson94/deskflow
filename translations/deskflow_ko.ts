@@ -190,6 +190,22 @@ p, li { white-space: pre-wrap; }
         <translation type="unfinished">연결 시도 횟수에 따라 동적 재연결 시간을 사용합니다</translation>
     </message>
     <message>
+        <source>Clipboard</source>
+        <translation>클립보드</translation>
+    </message>
+    <message>
+        <source>The effective receive limit is the lower of this safety limit and the server limit.</source>
+        <translation>실제 수신 한도는 이 안전 한도와 서버 한도 중 더 작은 값입니다.</translation>
+    </message>
+    <message>
+        <source>Maximum receive size</source>
+        <translation>최대 수신 크기</translation>
+    </message>
+    <message>
+        <source>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</source>
+        <translation>서버에서 받을 클립보드 메모리 크기를 제한합니다. 한도를 넘는 클립보드는 연결을 끊지 않고 무시합니다.</translation>
+    </message>
+    <message>
         <source>macOS Reliability</source>
         <translation>macOS 안정성</translation>
     </message>

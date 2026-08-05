@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>391</width>
-    <height>330</height>
+    <height>420</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -29,6 +29,71 @@
       <string>Use dynamic reconnection time based on connection attempts</string>
      </property>
    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupClipboard">
+     <property name="title">
+      <string>Clipboard</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutClipboard">
+      <item>
+       <widget class="QLabel" name="lblClipboardReceiveDescription">
+        <property name="text">
+         <string>The effective receive limit is the lower of this safety limit and the server limit.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayoutClipboardReceiveLimit">
+        <item>
+         <widget class="QLabel" name="lblClipboardReceiveLimit">
+          <property name="text">
+           <string>Maximum receive size</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="sbClipboardReceiveLimit">
+          <property name="toolTip">
+           <string>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</string>
+          </property>
+          <property name="suffix">
+           <string> MiB</string>
+          </property>
+          <property name="minimum">
+           <number>1</number>
+          </property>
+          <property name="maximum">
+           <number>1024</number>
+          </property>
+          <property name="singleStep">
+           <number>10</number>
+          </property>
+          <property name="value">
+           <number>100</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacerClipboardReceiveLimit">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
    </item>
    <item>
     <widget class="QGroupBox" name="groupMacReliability">

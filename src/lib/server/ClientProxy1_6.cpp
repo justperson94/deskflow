@@ -77,6 +77,8 @@ bool ClientProxy1_6::recvClipboard()
     info->m_id = id;
     info->m_sequenceNumber = seq;
     m_events->addEvent(Event(EventTypes::ClipboardChanged, getEventTarget(), info));
+  } else if (r == TransferState::Discarded) {
+    LOG_WARN("ignored oversized clipboard from client \"%s\"", getName().c_str());
   } else if (r == TransferState::Error) {
     return false;
   }
