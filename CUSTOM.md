@@ -1,8 +1,8 @@
 # justperson94 Deskflow custom build
 
-This fork stays protocol-compatible with upstream Deskflow and adds optional
-macOS client reliability controls plus cross-platform clipboard safeguards and
-Linux X11 image clipboard fixes.
+This fork adds optional macOS client reliability controls, cross-platform
+clipboard safeguards, Linux X11 image clipboard fixes, and protocol 1.9 client
+log forwarding.
 
 ## Custom options
 
@@ -20,6 +20,27 @@ memory growth issue.
 
 The fork also releases the macOS Pasteboard reference when a client screen is
 destroyed.
+
+## Client logs on the server
+
+Install this custom build on both the client and server, keep TLS enabled, then
+open **Client Configuration > Diagnostics** on the client and enable **Send
+client logs to the server**. Forwarded lines appear in the server's normal GUI
+and file logs with a `[client "computer-name"]` prefix.
+
+The option is disabled by default. It forwards only messages allowed by the
+client's configured log level and the server applies its own log filter when
+displaying them. The client keeps up to 100 lines while disconnected, limits
+traffic to 100 lines per second, and caps each payload at 16 KiB. Control
+characters are sanitized by the server so a client cannot inject extra log
+lines. The original client timestamp is preserved. Startup and short
+disconnection logs buffered by a running client core are sent after it
+reconnects.
+
+Log forwarding requires the custom protocol 1.9 server. Connections to older
+servers automatically downgrade to the older protocol and continue without log
+forwarding. The client deliberately does not forward logs over plaintext
+connections.
 
 ## Image clipboard reliability
 
@@ -66,9 +87,10 @@ git merge upstream/master
 git push origin custom/macos-client-watchdog
 ```
 
-Resolve and test any merge conflicts before pushing. The custom changes do not
-alter Deskflow's network protocol, so an official Linux build can be used with
-the custom macOS build.
+Resolve and test any merge conflicts before pushing. Most custom changes remain
+compatible with official builds. Client log forwarding, however, requires this
+fork on both sides; the connection itself still downgrades cleanly when either
+side only supports protocol 1.8.
 
 ## macOS package
 

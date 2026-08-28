@@ -233,6 +233,18 @@ p, li { white-space: pre-wrap; }
         <source>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Streams this client&apos;s filtered log output over the encrypted Deskflow connection. Requires TLS and a protocol 1.9 server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send client logs to the server</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FingerprintDialog</name>

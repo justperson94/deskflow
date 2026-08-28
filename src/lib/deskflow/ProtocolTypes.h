@@ -45,7 +45,10 @@ static const int16_t kProtocolMajorVersion = 1;
  * @note When incrementing the minor version, the Deskflow application version should also increment
  * @since Protocol version 1.0
  */
-static const int16_t kProtocolMinorVersion = 8;
+static const int16_t kProtocolMinorVersion = 9;
+
+/** Protocol version that introduced opt-in client log forwarding. */
+static const int16_t kProtocolRemoteLogVersion = 9;
 
 /**
  * @brief Default TCP port for Deskflow connections
@@ -138,6 +141,16 @@ static constexpr uint32_t PROTOCOL_MAX_LIST_LENGTH = 1024 * 1024;
  * @since Protocol version 1.0
  */
 static constexpr uint32_t PROTOCOL_MAX_STRING_LENGTH = 1024 * 1024;
+
+/**
+ * @brief Maximum client log payload length
+ *
+ * Client log forwarding is diagnostic traffic, so each line is kept small even
+ * though the general protocol string limit is larger.
+ *
+ * @since Protocol version 1.9
+ */
+static constexpr uint32_t PROTOCOL_MAX_REMOTE_LOG_LENGTH = 16 * 1024;
 
 /** @} */ // end of protocol_constants group
 
@@ -1126,6 +1139,24 @@ extern const char *const kMsgDSecureInputNotification;
  * @since Protocol version 1.8
  */
 extern const char *const kMsgDLanguageSynchronisation;
+
+/**
+ * @brief Client log line forwarding
+ *
+ * **Message Code**: `"DRLG"`
+ * **Direction**: Secondary → Primary
+ * **Format**: `"DRLG%1i%s"`
+ * **Parameters**:
+ * - `$1`: Log level (1 byte) - Fatal through verbose
+ * - `$2`: Sanitized log payload (string) - Maximum 16 KiB
+ *
+ * The reference client only sends this message when the user enables log
+ * forwarding and TLS is active. The primary prefixes the client name before
+ * writing it to its normal log outputs.
+ *
+ * @since Protocol version 1.9
+ */
+extern const char *const kMsgDRemoteLog;
 
 /** @} */ // end of protocol_system group
 

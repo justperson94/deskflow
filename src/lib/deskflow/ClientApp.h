@@ -20,6 +20,7 @@ class ClientArgs;
 
 class Event;
 class Client;
+class RemoteLogOutputter;
 class Thread;
 class ISocketFactory;
 
@@ -91,6 +92,7 @@ private:
 
   bool m_suspended = false;
   Client *m_client = nullptr;
+  RemoteLogOutputter *m_remoteLogOutputter = nullptr;
   deskflow::Screen *m_clientScreen = nullptr;
   QList<NetworkAddress> m_serverAddresses;
   size_t m_currentServerIndex = 0;

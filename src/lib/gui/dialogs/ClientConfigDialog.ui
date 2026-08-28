@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>391</width>
-    <height>420</height>
+    <height>490</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -91,6 +91,25 @@
          </spacer>
         </item>
        </layout>
+      </item>
+     </layout>
+   </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupDiagnostics">
+     <property name="title">
+      <string>Diagnostics</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutDiagnostics">
+      <item>
+       <widget class="QCheckBox" name="cbForwardLogsToServer">
+        <property name="toolTip">
+         <string>Streams this client's filtered log output over the encrypted Deskflow connection. Requires TLS and a protocol 1.9 server.</string>
+        </property>
+        <property name="text">
+         <string>Send client logs to the server</string>
+        </property>
+       </widget>
       </item>
      </layout>
     </widget>

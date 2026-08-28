@@ -45,6 +45,10 @@ enum class EventTypes : uint32_t
    */
   ClientDisconnectRequested,
 
+  /** Internal client event used to serialize remote log writes on the main event loop.
+   */
+  ClientRemoteLogSending,
+
   /// A stream sends this event when \c read() will return with data.
   StreamInputReady,
 

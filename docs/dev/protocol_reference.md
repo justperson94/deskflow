@@ -155,6 +155,7 @@ This table lists all protocol messages in alphabetical order. For a typical sequ
 | [**DDRG**](@ref kMsgDDragInfo) | @ref kMsgDDragInfo | Data | Server→Client | Drag file info | [MsgSize](#constraint-protocol-max-message-length), [ListSize](#constraint-max-list) | 1.5+ |
 | [**DFTR**](@ref kMsgDFileTransfer) | @ref kMsgDFileTransfer | Data | Both | File transfer data | [MsgSize](#constraint-protocol-max-message-length) | 1.5+ |
 | [**DINF**](@ref kMsgDInfo) | @ref kMsgDInfo | Data | Client→Server | Screen information | [MsgSize](#constraint-protocol-max-message-length) | 1.0+ |
+| [**DRLG**](@ref kMsgDRemoteLog) | @ref kMsgDRemoteLog | Data | Client→Server | Client log line | [RemoteLogSize](#constraint-remote-log) | 1.9+ |
 | [**DKDL**](@ref kMsgDKeyDownLang) | @ref kMsgDKeyDownLang | Data | Server→Client | Key down with language | [MsgSize](#constraint-protocol-max-message-length), [KeyMap](#constraint-keymap) | 1.8+ |
 | [**DKDN**](@ref kMsgDKeyDown) | @ref kMsgDKeyDown | Data | Server→Client | Key down | [MsgSize](#constraint-protocol-max-message-length), [KeyMap](#constraint-keymap) | 1.1+ |
 | [**DKDN**](@ref kMsgDKeyDown1_0) | @ref kMsgDKeyDown1_0 | Data | Server→Client | Key down (legacy) | [MsgSize](#constraint-protocol-max-message-length), [KeyMap](#constraint-keymap) | 1.0 |
@@ -211,6 +212,11 @@ Defined in Protocol Limits
 <a id="constraint-max-list"></a>**1,048,576 elements** — @ref PROTOCOL_MAX_LIST_LENGTH  
 Maximum number of items in a list/vector within a message  
 Defined in Protocol Limits
+
+**Maximum Remote Log Size:**
+<a id="constraint-remote-log"></a>**16,384 bytes (16 KiB)** — @ref PROTOCOL_MAX_REMOTE_LOG_LENGTH
+Maximum payload size for a client log line. Implementations should also rate-limit
+remote logging to prevent diagnostic traffic from affecting input sharing.
 
 **Maximum Hello Size:**  
 <a id="constraint-max-hello"></a>**1,024 bytes** — @ref kMaxHelloLength  
@@ -290,6 +296,7 @@ A modifier (modifier mask) represents the state of modifier keys (like Shift, Co
 | **1.6** | Jan 2014 | Synergy | Clipboard streaming | 1.6+ |
 | **1.7** | Nov 2021 | Synergy | Secure input notifications | 1.7+ |
 | **1.8** | Jun 2025 | Synergy | Language synchronization | 1.8+ |
+| **1.9** | Aug 2026 | Deskflow | Opt-in client log forwarding | 1.9+ |
 
 ### Version Migration Guide
 

@@ -233,6 +233,18 @@ p, li { white-space: pre-wrap; }
         <source> MiB</source>
         <translation> MiB</translation>
     </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>진단</translation>
+    </message>
+    <message>
+        <source>Streams this client&apos;s filtered log output over the encrypted Deskflow connection. Requires TLS and a protocol 1.9 server.</source>
+        <translation>이 클라이언트에서 필터링된 로그 출력을 암호화된 Deskflow 연결로 전송합니다. TLS와 프로토콜 1.9 서버가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>Send client logs to the server</source>
+        <translation>클라이언트 로그를 서버로 전송</translation>
+    </message>
 </context>
 <context>
     <name>FingerprintDialog</name>

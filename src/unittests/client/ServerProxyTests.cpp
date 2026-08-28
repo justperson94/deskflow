@@ -9,6 +9,7 @@
 #include "base/Event.h"
 #include "base/IEventQueue.h"
 #include "client/Client.h"
+#include "client/RemoteLogOutputter.h"
 #include "client/ServerProxy.h"
 #include "deskflow/AppUtil.h"
 #include "deskflow/ProtocolTypes.h"
@@ -330,6 +331,54 @@ void ServerProxyTests::parseHandshakeMessage_protocolError_queuesRefusalRequest(
   QVERIFY(request->kind() == Client::DisconnectRequest::Kind::Refuse);
   QVERIFY(request->refusalReason() == deskflow::core::ConnectionRefusal::ProtocolError);
   QCOMPARE(QString::fromUtf8(request->message()), QStringLiteral("server reported a protocol error"));
+}
+
+void ServerProxyTests::remoteLogOutputter_writeQueuesSanitizedPayload()
+{
+  RecordingEventQueue events;
+  RemoteLogOutputter outputter(&events, this);
+
+  QVERIFY(outputter.write(
+      LogLevel::Level::Info, QStringLiteral("[2026-08-28T10:11:12.123] INFO: client started\n\tclient/Client.cpp:123")
+  ));
+
+  QCOMPARE(events.addedEvents().size(), static_cast<size_t>(1));
+  const auto &event = events.addedEvents().front();
+  QVERIFY(event.getType() == EventTypes::ClientRemoteLogSending);
+  QCOMPARE(event.getTarget(), static_cast<void *>(this));
+
+  const auto *data = static_cast<const ClientRemoteLogEventData *>(event.getDataObject());
+  QVERIFY(data != nullptr);
+  QVERIFY(data->level() == LogLevel::Level::Info);
+  QCOMPARE(
+      QString::fromUtf8(data->message().c_str()),
+      QStringLiteral("[2026-08-28T10:11:12.123] client started | \tclient/Client.cpp:123")
+  );
+}
+
+void ServerProxyTests::remoteLogOutputter_scopedSuppressionSkipsEvent()
+{
+  RecordingEventQueue events;
+  RemoteLogOutputter outputter(&events, this);
+
+  {
+    RemoteLogOutputter::ScopedSuppression suppression;
+    QVERIFY(outputter.write(LogLevel::Level::Verbose, QStringLiteral("writef(DRLG%1i%s)")));
+  }
+
+  QVERIFY(events.addedEvents().empty());
+}
+
+void ServerProxyTests::remoteLogOutputter_rateLimitsBurst()
+{
+  RecordingEventQueue events;
+  RemoteLogOutputter outputter(&events, this);
+
+  for (int i = 0; i < 101; ++i) {
+    QVERIFY(outputter.write(LogLevel::Level::Debug, QStringLiteral("line %1").arg(i)));
+  }
+
+  QCOMPARE(events.addedEvents().size(), static_cast<size_t>(100));
 }
 
 QTEST_MAIN(ServerProxyTests)
