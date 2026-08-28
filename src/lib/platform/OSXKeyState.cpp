@@ -14,6 +14,9 @@
 #include <Carbon/Carbon.h>
 #include <IOKit/hidsystem/IOHIDLib.h>
 
+#include <algorithm>
+#include <string>
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
@@ -173,6 +176,31 @@ bool isModifier(uint8_t virtualKey)
   return (modifiers.find(virtualKey) != modifiers.end());
 }
 
+std::string inputSourceId(TISInputSourceRef inputSource)
+{
+  if (inputSource == nullptr) {
+    return {};
+  }
+
+  const auto id = static_cast<CFStringRef>(TISGetInputSourceProperty(inputSource, kTISPropertyInputSourceID));
+  if (id == nullptr) {
+    return {};
+  }
+
+  const auto maximumSize = CFStringGetMaximumSizeForEncoding(CFStringGetLength(id), kCFStringEncodingUTF8) + 1;
+  if (maximumSize <= 0) {
+    return {};
+  }
+
+  std::string result(static_cast<size_t>(maximumSize), '\0');
+  if (!CFStringGetCString(id, result.data(), maximumSize, kCFStringEncodingUTF8)) {
+    return {};
+  }
+
+  result.resize(std::char_traits<char>::length(result.c_str()));
+  return result;
+}
+
 } // namespace
 
 //
@@ -196,6 +224,8 @@ OSXKeyState::OSXKeyState(
 void OSXKeyState::init()
 {
   m_deadKeyState = 0;
+  m_lastActiveGroup = 0;
+  m_activeGroupFallbackLogged = false;
   m_shiftPressed = false;
   m_controlPressed = false;
   m_altPressed = false;
@@ -434,22 +464,26 @@ KeyModifierMask OSXKeyState::pollActiveModifiers() const
 int32_t OSXKeyState::pollActiveGroup() const
 {
   AutoTISInputSourceRef keyboardLayout(nullptr, CFRelease);
-  CFDataRef id = nullptr;
+  std::string id;
   {
     std::lock_guard<std::mutex> lock(g_tisMutex);
     keyboardLayout = AutoTISInputSourceRef(TISCopyCurrentKeyboardLayoutInputSource(), CFRelease);
-    if (keyboardLayout)
-      id = (CFDataRef)TISGetInputSourceProperty(keyboardLayout.get(), kTISPropertyInputSourceID);
+    id = inputSourceId(keyboardLayout.get());
   }
 
-  GroupMap::const_iterator i = m_groupMap.find(id);
+  const auto i = m_groupMap.find(id);
   if (i != m_groupMap.end()) {
+    m_lastActiveGroup = i->second;
+    m_activeGroupFallbackLogged = false;
     return i->second;
   }
 
-  LOG_WARN("can't get the active group, use the first group instead");
+  if (!m_activeGroupFallbackLogged) {
+    LOG_WARN("can't match active keyboard layout \"%s\"; using the last compatible layout instead", id.c_str());
+    m_activeGroupFallbackLogged = true;
+  }
 
-  return 0;
+  return m_lastActiveGroup;
 }
 
 void OSXKeyState::pollPressedKeys(KeyButtonSet &pressedKeys) const
@@ -473,15 +507,54 @@ void OSXKeyState::getKeyMap(deskflow::KeyMap &keyMap)
   if (getGroups(m_groups)) {
     m_groupMap.clear();
     numGroups = CFArrayGetCount(m_groups.get());
+    int32_t firstCompatibleGroup = 0;
+    bool foundCompatibleGroup = false;
     for (int32_t g = 0; g < numGroups; ++g) {
       TISInputSourceRef keyboardLayout = (TISInputSourceRef)CFArrayGetValueAtIndex(m_groups.get(), g);
-      CFDataRef id = nullptr;
+      std::string id;
+      bool hasUnicodeLayout = false;
       {
         std::lock_guard<std::mutex> lock(g_tisMutex);
-        id = (CFDataRef)TISGetInputSourceProperty(keyboardLayout, kTISPropertyInputSourceID);
+        id = inputSourceId(keyboardLayout);
+        const auto resource =
+            static_cast<CFDataRef>(TISGetInputSourceProperty(keyboardLayout, kTISPropertyUnicodeKeyLayoutData));
+        hasUnicodeLayout = resource != nullptr && CFDataGetLength(resource) > 0;
       }
-      m_groupMap[id] = g;
+
+      // Input methods such as Korean 2-Set do not provide a Unicode keyboard
+      // layout. They compose text on top of a compatible keyboard layout, so
+      // selecting their otherwise empty group would make remote keys fail.
+      if (!id.empty() && hasUnicodeLayout) {
+        m_groupMap[id] = g;
+        if (!foundCompatibleGroup) {
+          firstCompatibleGroup = g;
+          foundCompatibleGroup = true;
+        }
+      }
     }
+
+    // macOS input methods use the most recently used ASCII-capable layout
+    // when they do not provide their own keyboard layout. Prefer that same
+    // layout over relying on the input source list order.
+    AutoTISInputSourceRef asciiLayout(nullptr, CFRelease);
+    std::string asciiLayoutId;
+    {
+      std::lock_guard<std::mutex> lock(g_tisMutex);
+      asciiLayout = AutoTISInputSourceRef(TISCopyCurrentASCIICapableKeyboardLayoutInputSource(), CFRelease);
+      asciiLayoutId = inputSourceId(asciiLayout.get());
+    }
+    const auto asciiGroup = m_groupMap.find(asciiLayoutId);
+    if (asciiGroup != m_groupMap.end()) {
+      firstCompatibleGroup = asciiGroup->second;
+    }
+
+    const auto lastGroup = std::find_if(m_groupMap.cbegin(), m_groupMap.cend(), [this](const auto &entry) {
+      return entry.second == m_lastActiveGroup;
+    });
+    if (lastGroup == m_groupMap.cend()) {
+      m_lastActiveGroup = firstCompatibleGroup;
+    }
+    m_activeGroupFallbackLogged = false;
   }
 
   uint32_t keyboardType = LMGetKbdType();
@@ -501,7 +574,7 @@ void OSXKeyState::getKeyMap(deskflow::KeyMap &keyMap)
       resourceRef = (CFDataRef)TISGetInputSourceProperty(keyboardLayout, kTISPropertyUnicodeKeyLayoutData);
     }
 
-    layoutValid = resourceRef != nullptr;
+    layoutValid = resourceRef != nullptr && CFDataGetLength(resourceRef) > 0;
     if (layoutValid)
       resource = CFDataGetBytePtr(resourceRef);
 

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>391</width>
-    <height>176</height>
+    <height>490</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -28,6 +28,165 @@
      <property name="text">
       <string>Use dynamic reconnection time based on connection attempts</string>
      </property>
+   </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupClipboard">
+     <property name="title">
+      <string>Clipboard</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutClipboard">
+      <item>
+       <widget class="QLabel" name="lblClipboardReceiveDescription">
+        <property name="text">
+         <string>The effective receive limit is the lower of this safety limit and the server limit.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayoutClipboardReceiveLimit">
+        <item>
+         <widget class="QLabel" name="lblClipboardReceiveLimit">
+          <property name="text">
+           <string>Maximum receive size</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="sbClipboardReceiveLimit">
+          <property name="toolTip">
+           <string>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</string>
+          </property>
+          <property name="suffix">
+           <string> MiB</string>
+          </property>
+          <property name="minimum">
+           <number>1</number>
+          </property>
+          <property name="maximum">
+           <number>1024</number>
+          </property>
+          <property name="singleStep">
+           <number>10</number>
+          </property>
+          <property name="value">
+           <number>100</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacerClipboardReceiveLimit">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
+   </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupDiagnostics">
+     <property name="title">
+      <string>Diagnostics</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutDiagnostics">
+      <item>
+       <widget class="QCheckBox" name="cbForwardLogsToServer">
+        <property name="toolTip">
+         <string>Streams this client's filtered log output over the encrypted Deskflow connection. Requires TLS and a protocol 1.9 server.</string>
+        </property>
+        <property name="text">
+         <string>Send client logs to the server</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupMacReliability">
+     <property name="title">
+      <string>macOS Reliability</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayoutMacReliability">
+      <item>
+       <widget class="QCheckBox" name="cbRestartOnWake">
+        <property name="toolTip">
+         <string>Restart the client core shortly after macOS wakes to avoid stale connections.</string>
+        </property>
+        <property name="text">
+         <string>Restart client core after waking from sleep</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="cbMemoryWatchdog">
+        <property name="toolTip">
+         <string>Restart the client core when its resident memory reaches the configured limit. This briefly interrupts the connection.</string>
+        </property>
+        <property name="text">
+         <string>Restart client core when memory exceeds the limit</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayoutMemoryLimit">
+        <item>
+         <widget class="QLabel" name="lblMemoryWatchdogLimit">
+          <property name="text">
+           <string>Memory limit</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="sbMemoryWatchdogLimit">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="suffix">
+           <string> MiB</string>
+          </property>
+          <property name="minimum">
+           <number>256</number>
+          </property>
+          <property name="maximum">
+           <number>16384</number>
+          </property>
+          <property name="singleStep">
+           <number>256</number>
+          </property>
+          <property name="value">
+           <number>1024</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacerMemoryLimit">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
     </widget>
    </item>
    <item>

@@ -14,6 +14,9 @@
 ClientConfigDialog::ClientConfigDialog(QWidget *parent) : QDialog(parent), ui(new Ui::ClientConfigDialog)
 {
   ui->setupUi(this);
+#if !defined(Q_OS_MACOS)
+  ui->groupMacReliability->setVisible(false);
+#endif
   updateText();
   initConnections();
   load();
@@ -55,6 +58,14 @@ void ClientConfigDialog::initConnections() const
   connect(
       ui->cbDynamicConnectTime, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons
   );
+  connect(ui->cbRestartOnWake, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
+  connect(ui->cbMemoryWatchdog, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
+  connect(ui->cbMemoryWatchdog, &QCheckBox::toggled, ui->sbMemoryWatchdogLimit, &QSpinBox::setEnabled);
+  connect(ui->sbMemoryWatchdogLimit, &QSpinBox::valueChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
+  connect(ui->sbClipboardReceiveLimit, &QSpinBox::valueChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
+  connect(
+      ui->cbForwardLogsToServer, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons
+  );
   connect(ui->cbLanguageSync, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
   connect(ui->cbYScrollInvert, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
   connect(ui->sbYScrollScale, &QDoubleSpinBox::valueChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
@@ -66,6 +77,11 @@ bool ClientConfigDialog::isModified() const
 {
   return (ui->cbDynamicConnectTime->isChecked() != Settings::value(Settings::Client::DynamicConnectionRetry).toBool()
          ) ||
+         (ui->cbRestartOnWake->isChecked() != Settings::value(Settings::Client::RestartOnWake).toBool()) ||
+         (ui->cbMemoryWatchdog->isChecked() != Settings::value(Settings::Client::MemoryWatchdog).toBool()) ||
+         (ui->sbMemoryWatchdogLimit->value() != Settings::value(Settings::Client::MemoryWatchdogLimitMb).toInt()) ||
+         (ui->sbClipboardReceiveLimit->value() != Settings::value(Settings::Client::ClipboardReceiveLimitMb).toInt()) ||
+         (ui->cbForwardLogsToServer->isChecked() != Settings::value(Settings::Client::ForwardLogsToServer).toBool()) ||
          (ui->cbLanguageSync->isChecked() != Settings::value(Settings::Client::LanguageSync).toBool()) ||
          (ui->cbYScrollInvert->isChecked() != Settings::value(Settings::Client::InvertYScroll).toBool()) ||
          (ui->sbYScrollScale->value() != Settings::value(Settings::Client::YScrollScale).toDouble()) ||
@@ -77,6 +93,14 @@ bool ClientConfigDialog::isDefault() const
 {
   return (ui->cbDynamicConnectTime->isChecked() ==
           Settings::defaultValue(Settings::Client::DynamicConnectionRetry).toBool()) &&
+         (ui->cbRestartOnWake->isChecked() == Settings::defaultValue(Settings::Client::RestartOnWake).toBool()) &&
+         (ui->cbMemoryWatchdog->isChecked() == Settings::defaultValue(Settings::Client::MemoryWatchdog).toBool()) &&
+         (ui->sbMemoryWatchdogLimit->value() == Settings::defaultValue(Settings::Client::MemoryWatchdogLimitMb).toInt()
+         ) &&
+         (ui->sbClipboardReceiveLimit->value() ==
+          Settings::defaultValue(Settings::Client::ClipboardReceiveLimitMb).toInt()) &&
+         (ui->cbForwardLogsToServer->isChecked() ==
+          Settings::defaultValue(Settings::Client::ForwardLogsToServer).toBool()) &&
          (ui->cbLanguageSync->isChecked() == Settings::defaultValue(Settings::Client::LanguageSync).toBool()) &&
          (ui->cbYScrollInvert->isChecked() == Settings::defaultValue(Settings::Client::InvertYScroll).toBool()) &&
          (ui->sbYScrollScale->value() == Settings::defaultValue(Settings::Client::YScrollScale).toDouble()) &&
@@ -95,6 +119,12 @@ void ClientConfigDialog::setButtonBoxEnabledButtons() const
 void ClientConfigDialog::load()
 {
   ui->cbDynamicConnectTime->setChecked(Settings::value(Settings::Client::DynamicConnectionRetry).toBool());
+  ui->cbRestartOnWake->setChecked(Settings::value(Settings::Client::RestartOnWake).toBool());
+  ui->cbMemoryWatchdog->setChecked(Settings::value(Settings::Client::MemoryWatchdog).toBool());
+  ui->sbMemoryWatchdogLimit->setValue(Settings::value(Settings::Client::MemoryWatchdogLimitMb).toInt());
+  ui->sbMemoryWatchdogLimit->setEnabled(ui->cbMemoryWatchdog->isChecked());
+  ui->sbClipboardReceiveLimit->setValue(Settings::value(Settings::Client::ClipboardReceiveLimitMb).toInt());
+  ui->cbForwardLogsToServer->setChecked(Settings::value(Settings::Client::ForwardLogsToServer).toBool());
   ui->cbLanguageSync->setChecked(Settings::value(Settings::Client::LanguageSync).toBool());
   ui->cbYScrollInvert->setChecked(Settings::value(Settings::Client::InvertYScroll).toBool());
   ui->sbYScrollScale->setValue(Settings::value(Settings::Client::YScrollScale).toDouble());
@@ -105,6 +135,11 @@ void ClientConfigDialog::load()
 void ClientConfigDialog::resetToDefault()
 {
   ui->cbDynamicConnectTime->setChecked(Settings::defaultValue(Settings::Client::DynamicConnectionRetry).toBool());
+  ui->cbRestartOnWake->setChecked(Settings::defaultValue(Settings::Client::RestartOnWake).toBool());
+  ui->cbMemoryWatchdog->setChecked(Settings::defaultValue(Settings::Client::MemoryWatchdog).toBool());
+  ui->sbMemoryWatchdogLimit->setValue(Settings::defaultValue(Settings::Client::MemoryWatchdogLimitMb).toInt());
+  ui->sbClipboardReceiveLimit->setValue(Settings::defaultValue(Settings::Client::ClipboardReceiveLimitMb).toInt());
+  ui->cbForwardLogsToServer->setChecked(Settings::defaultValue(Settings::Client::ForwardLogsToServer).toBool());
   ui->cbLanguageSync->setChecked(Settings::defaultValue(Settings::Client::LanguageSync).toBool());
   ui->cbYScrollInvert->setChecked(Settings::defaultValue(Settings::Client::InvertYScroll).toBool());
   ui->sbYScrollScale->setValue(Settings::defaultValue(Settings::Client::YScrollScale).toDouble());
@@ -115,6 +150,11 @@ void ClientConfigDialog::resetToDefault()
 void ClientConfigDialog::save()
 {
   Settings::setValue(Settings::Client::DynamicConnectionRetry, ui->cbDynamicConnectTime->isChecked());
+  Settings::setValue(Settings::Client::RestartOnWake, ui->cbRestartOnWake->isChecked());
+  Settings::setValue(Settings::Client::MemoryWatchdog, ui->cbMemoryWatchdog->isChecked());
+  Settings::setValue(Settings::Client::MemoryWatchdogLimitMb, ui->sbMemoryWatchdogLimit->value());
+  Settings::setValue(Settings::Client::ClipboardReceiveLimitMb, ui->sbClipboardReceiveLimit->value());
+  Settings::setValue(Settings::Client::ForwardLogsToServer, ui->cbForwardLogsToServer->isChecked());
   Settings::setValue(Settings::Client::LanguageSync, ui->cbLanguageSync->isChecked());
   Settings::setValue(Settings::Client::InvertYScroll, ui->cbYScrollInvert->isChecked());
   Settings::setValue(Settings::Client::YScrollScale, ui->sbYScrollScale->value());

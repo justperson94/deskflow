@@ -13,6 +13,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSystemTrayIcon>
+#include <QTimer>
 #include <QUrl>
 
 #include "VersionChecker.h"
@@ -103,6 +104,8 @@ private:
   void stopCore();
   bool saveServerConfig();
   void resetCore();
+  void handleMacWake();
+  void checkClientMemoryWatchdog();
 
   void showMyFingerprint();
   void updateSecurityIcon(bool visible);
@@ -176,6 +179,8 @@ private:
   QSet<QString> m_ignoredClients;
   bool m_newClientPromptShowing = false;
   bool m_serverConfigDialogVisible = false;
+  bool m_wakeRestartPending = false;
+  QTimer m_clientMemoryWatchdogTimer;
   QSize m_expandedSize = QSize();
   QStringList m_checkedClients;
   QStringList m_checkedServers;

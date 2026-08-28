@@ -11,6 +11,7 @@
 #include "arch/Arch.h"
 #include "base/IEventQueue.h"
 #include "base/Log.h"
+#include "client/RemoteLogOutputter.h"
 #include "client/ServerProxy.h"
 #include "common/NetworkProtocol.h"
 #include "common/Settings.h"
@@ -30,8 +31,24 @@
 
 #include <QMetaEnum>
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
+
+namespace {
+
+constexpr size_t kBytesPerKiB = 1024;
+constexpr size_t kBytesPerMiB = 1024 * kBytesPerKiB;
+constexpr size_t kMaximumPendingRemoteLogs = 100;
+
+size_t toBytesSaturated(qulonglong value, size_t unit)
+{
+  const auto maximum = (std::numeric_limits<size_t>::max)();
+  return value > maximum / unit ? maximum : static_cast<size_t>(value) * unit;
+}
+
+} // namespace
 
 //
 // Client
@@ -60,9 +77,11 @@ Client::Client(
       m_screen(screen),
       m_events(events),
       m_useSecureNetwork(Settings::value(Settings::Security::TlsEnabled).toBool()),
-      m_maximumClipboardReceiveSize(
-          static_cast<size_t>(Settings::value(Settings::Server::ClipboardSize).toUInt()) * 1024 * 1024
-      )
+      m_forwardLogsToServer(Settings::value(Settings::Client::ForwardLogsToServer).toBool()),
+      m_maximumClipboardReceiveSizeLimit(
+          toBytesSaturated(Settings::value(Settings::Client::ClipboardReceiveLimitMb).toULongLong(), kBytesPerMiB)
+      ),
+      m_maximumClipboardReceiveSize(m_maximumClipboardReceiveSizeLimit)
 {
   assert(m_socketFactory != nullptr);
   assert(m_screen != nullptr);
@@ -70,12 +89,16 @@ Client::Client(
   // register suspend/resume event handlers
   m_events->addHandler(EventTypes::ScreenSuspend, getEventTarget(), [this](const auto &) { handleSuspend(); });
   m_events->addHandler(EventTypes::ScreenResume, getEventTarget(), [this](const auto &) { handleResume(); });
+  m_events->addHandler(EventTypes::ClientRemoteLogSending, getEventTarget(), [this](const auto &event) {
+    handleRemoteLogSending(event);
+  });
 }
 
 Client::~Client()
 {
   m_events->removeHandler(EventTypes::ScreenSuspend, getEventTarget());
   m_events->removeHandler(EventTypes::ScreenResume, getEventTarget());
+  m_events->removeHandler(EventTypes::ClientRemoteLogSending, getEventTarget());
 
   cleanupTimer();
   cleanupScreen();
@@ -175,6 +198,19 @@ void Client::handshakeComplete()
     saveRelativeRestorePosition();
   }
   sendEvent(EventTypes::ClientConnected);
+
+  if (m_forwardLogsToServer && !m_useSecureNetwork) {
+    LOG_WARN("client log forwarding requires TLS and remains disabled");
+  } else if (m_forwardLogsToServer && m_negotiatedProtocolMinor < kProtocolRemoteLogVersion) {
+    m_pendingRemoteLogs.clear();
+    LOG_WARN(
+        "server protocol does not support client log forwarding; version %d.%d or newer is required",
+        kProtocolMajorVersion, kProtocolRemoteLogVersion
+    );
+  } else if (m_forwardLogsToServer) {
+    flushRemoteLogs();
+    LOG_INFO("client log forwarding to the server is enabled");
+  }
 }
 
 bool Client::isConnected() const
@@ -342,6 +378,13 @@ void Client::setOptions(const OptionsList &options)
       index++;
       if (index != options.end()) {
         m_maximumClipboardSize = *index;
+        const auto serverReceiveLimit = toBytesSaturated(m_maximumClipboardSize, kBytesPerKiB);
+        m_maximumClipboardReceiveSize = (std::min)(m_maximumClipboardReceiveSizeLimit, serverReceiveLimit);
+        LOG_INFO(
+            "clipboard limits: server=%zu KiB, local receive ceiling=%zu MiB, effective receive=%zu KiB",
+            m_maximumClipboardSize, m_maximumClipboardReceiveSizeLimit / kBytesPerMiB,
+            m_maximumClipboardReceiveSize / kBytesPerKiB
+        );
       }
     } else if (id == kOptionRelativeMouseMoves) {
       index++;
@@ -506,6 +549,7 @@ void Client::cleanupConnecting()
 
 void Client::cleanupConnection()
 {
+  m_negotiatedProtocolMinor = 0;
   if (m_stream != nullptr) {
     using enum EventTypes;
     m_events->removeHandler(StreamInputReady, m_stream->getEventTarget());
@@ -616,6 +660,42 @@ void Client::handleDisconnectRequested(const Event &event)
   }
 }
 
+void Client::handleRemoteLogSending(const Event &event)
+{
+  const auto *data = static_cast<const ClientRemoteLogEventData *>(event.getDataObject());
+  if (data == nullptr || !m_forwardLogsToServer || !m_useSecureNetwork) {
+    return;
+  }
+
+  if (m_ready && m_negotiatedProtocolMinor < kProtocolRemoteLogVersion) {
+    return;
+  }
+
+  if (m_pendingRemoteLogs.size() == kMaximumPendingRemoteLogs) {
+    m_pendingRemoteLogs.pop_front();
+  }
+  m_pendingRemoteLogs.push_back({static_cast<uint8_t>(data->level()), data->message()});
+  flushRemoteLogs();
+}
+
+void Client::flushRemoteLogs()
+{
+  if (!m_ready || m_negotiatedProtocolMinor < kProtocolRemoteLogVersion || !m_useSecureNetwork || m_stream == nullptr) {
+    return;
+  }
+
+  while (!m_pendingRemoteLogs.empty()) {
+    auto entry = m_pendingRemoteLogs.front();
+    try {
+      RemoteLogOutputter::ScopedSuppression suppression;
+      ProtocolUtil::writef(m_stream, kMsgDRemoteLog, static_cast<uint32_t>(entry.level), &entry.message);
+      m_pendingRemoteLogs.pop_front();
+    } catch (const BaseException &) {
+      return;
+    }
+  }
+}
+
 void Client::handleShapeChanged()
 {
   LOG_DEBUG("resolution changed");
@@ -682,6 +762,7 @@ void Client::handleHello()
         kProtocolMajorVersion, kProtocolMinorVersion, kProtocolMajorVersion, helloBackMinor
     );
   }
+  m_negotiatedProtocolMinor = helloBackMinor;
 
   LOG_DEBUG("saying hello back with version %s %d.%d", protocolName.c_str(), kProtocolMajorVersion, helloBackMinor);
 

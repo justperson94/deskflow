@@ -12,6 +12,7 @@
 #include "base/IEventQueue.h"
 #include "base/Log.h"
 #include "client/Client.h"
+#include "client/RemoteLogOutputter.h"
 #include "common/ExitCodes.h"
 #include "common/PlatformInfo.h"
 #include "common/Settings.h"
@@ -248,7 +249,18 @@ Client *ClientApp::openClient(const std::string &name, const NetworkAddress &add
       handleClientDisconnected();
     });
 
+    if (Settings::value(Settings::Client::ForwardLogsToServer).toBool() &&
+        Settings::value(Settings::Security::TlsEnabled).toBool()) {
+      m_remoteLogOutputter = new RemoteLogOutputter(getEvents(), client->getEventTarget());
+      CLOG->insert(m_remoteLogOutputter);
+    }
+
   } catch (std::bad_alloc &ba) {
+    if (m_remoteLogOutputter != nullptr) {
+      CLOG->remove(m_remoteLogOutputter);
+      delete m_remoteLogOutputter;
+      m_remoteLogOutputter = nullptr;
+    }
     delete client;
     throw ba;
   }
@@ -260,6 +272,11 @@ void ClientApp::closeClient(Client *client)
 {
   if (client == nullptr) {
     return;
+  }
+  if (m_remoteLogOutputter != nullptr) {
+    CLOG->remove(m_remoteLogOutputter);
+    delete m_remoteLogOutputter;
+    m_remoteLogOutputter = nullptr;
   }
   using enum EventTypes;
   auto *target = client->getEventTarget();

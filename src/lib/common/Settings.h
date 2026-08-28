@@ -36,6 +36,11 @@ public:
   struct Client
   {
     inline static const auto DynamicConnectionRetry = QStringLiteral("client/dynamicConnectionInterval");
+    inline static const auto RestartOnWake = QStringLiteral("client/restartOnWake");
+    inline static const auto MemoryWatchdog = QStringLiteral("client/memoryWatchdog");
+    inline static const auto MemoryWatchdogLimitMb = QStringLiteral("client/memoryWatchdogLimitMb");
+    inline static const auto ClipboardReceiveLimitMb = QStringLiteral("client/clipboardReceiveLimitMb");
+    inline static const auto ForwardLogsToServer = QStringLiteral("client/forwardLogsToServer");
     inline static const auto InvertYScroll = QStringLiteral("client/invertYScroll");
     inline static const auto InvertXScroll = QStringLiteral("client/invertXScroll");
     inline static const auto YScrollScale = QStringLiteral("client/yScrollScale");
@@ -245,6 +250,11 @@ private:
 
   inline static const QStringList m_validKeys = {
       Settings::Client::DynamicConnectionRetry
+    , Settings::Client::RestartOnWake
+    , Settings::Client::MemoryWatchdog
+    , Settings::Client::MemoryWatchdogLimitMb
+    , Settings::Client::ClipboardReceiveLimitMb
+    , Settings::Client::ForwardLogsToServer
     , Settings::Client::InvertYScroll
     , Settings::Client::InvertXScroll
     , Settings::Client::LanguageSync
@@ -324,6 +334,9 @@ private:
     , Settings::Core::EnableEnterCommand
     , Settings::Core::EnableExitCommand
     , Settings::Client::DynamicConnectionRetry
+    , Settings::Client::RestartOnWake
+    , Settings::Client::MemoryWatchdog
+    , Settings::Client::ForwardLogsToServer
     , Settings::Client::InvertYScroll
     , Settings::Client::InvertXScroll
     , Settings::Log::ToFile
@@ -344,7 +357,6 @@ private:
     , Settings::Gui::CloseToTray
     , Settings::Gui::CloseReminder
     , Settings::Gui::LogExpanded
-    , Settings::Gui::SymbolicTrayIcon
     , Settings::Security::TlsEnabled
     , Settings::Security::CheckPeers
     , Settings::Server::EnableClipboard

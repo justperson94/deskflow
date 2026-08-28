@@ -189,6 +189,62 @@ p, li { white-space: pre-wrap; }
         <source>Use dynamic reconnection time based on connection attempts</source>
         <translation type="unfinished">Utilizza un tempo di riconnessione dinamico basato sui tentativi di connessione</translation>
     </message>
+    <message>
+        <source>macOS Reliability</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart the client core shortly after macOS wakes to avoid stale connections.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart client core after waking from sleep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart the client core when its resident memory reaches the configured limit. This briefly interrupts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart client core when memory exceeds the limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Memory limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> MiB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The effective receive limit is the lower of this safety limit and the server limit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum receive size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Streams this client&apos;s filtered log output over the encrypted Deskflow connection. Requires TLS and a protocol 1.9 server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send client logs to the server</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FingerprintDialog</name>

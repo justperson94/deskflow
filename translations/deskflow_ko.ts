@@ -189,6 +189,62 @@ p, li { white-space: pre-wrap; }
         <source>Use dynamic reconnection time based on connection attempts</source>
         <translation type="unfinished">연결 시도 횟수에 따라 동적 재연결 시간을 사용합니다</translation>
     </message>
+    <message>
+        <source>Clipboard</source>
+        <translation>클립보드</translation>
+    </message>
+    <message>
+        <source>The effective receive limit is the lower of this safety limit and the server limit.</source>
+        <translation>실제 수신 한도는 이 안전 한도와 서버 한도 중 더 작은 값입니다.</translation>
+    </message>
+    <message>
+        <source>Maximum receive size</source>
+        <translation>최대 수신 크기</translation>
+    </message>
+    <message>
+        <source>Limits clipboard memory accepted from a server. Oversized clipboard data is ignored without disconnecting.</source>
+        <translation>서버에서 받을 클립보드 메모리 크기를 제한합니다. 한도를 넘는 클립보드는 연결을 끊지 않고 무시합니다.</translation>
+    </message>
+    <message>
+        <source>macOS Reliability</source>
+        <translation>macOS 안정성</translation>
+    </message>
+    <message>
+        <source>Restart the client core shortly after macOS wakes to avoid stale connections.</source>
+        <translation>오래된 연결이 남지 않도록 macOS가 깨어난 직후 클라이언트 코어를 다시 시작합니다.</translation>
+    </message>
+    <message>
+        <source>Restart client core after waking from sleep</source>
+        <translation>잠자기 해제 후 클라이언트 코어 다시 시작</translation>
+    </message>
+    <message>
+        <source>Restart the client core when its resident memory reaches the configured limit. This briefly interrupts the connection.</source>
+        <translation>상주 메모리가 설정된 한도에 도달하면 클라이언트 코어를 다시 시작합니다. 연결이 잠시 끊깁니다.</translation>
+    </message>
+    <message>
+        <source>Restart client core when memory exceeds the limit</source>
+        <translation>메모리 사용량이 한도를 초과하면 클라이언트 코어 다시 시작</translation>
+    </message>
+    <message>
+        <source>Memory limit</source>
+        <translation>메모리 한도</translation>
+    </message>
+    <message>
+        <source> MiB</source>
+        <translation> MiB</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>진단</translation>
+    </message>
+    <message>
+        <source>Streams this client&apos;s filtered log output over the encrypted Deskflow connection. Requires TLS and a protocol 1.9 server.</source>
+        <translation>이 클라이언트에서 필터링된 로그 출력을 암호화된 Deskflow 연결로 전송합니다. TLS와 프로토콜 1.9 서버가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>Send client logs to the server</source>
+        <translation>클라이언트 로그를 서버로 전송</translation>
+    </message>
 </context>
 <context>
     <name>FingerprintDialog</name>

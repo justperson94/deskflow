@@ -167,10 +167,19 @@ MainWindow::MainWindow()
 #ifdef Q_OS_MACOS
   // Route native quits (Cmd+Q / Apple menu Quit / Dock "Quit") to the usual close-to-tray decision instead.
   installQuitHandler([this] { return !maybeHideToTray(); });
+  installWakeHandler([this] { handleMacWake(); });
+
+  m_clientMemoryWatchdogTimer.setInterval(60 * 1000);
+  connect(&m_clientMemoryWatchdogTimer, &QTimer::timeout, this, &MainWindow::checkClientMemoryWatchdog);
+  m_clientMemoryWatchdogTimer.start();
 #endif
 }
 MainWindow::~MainWindow()
 {
+#ifdef Q_OS_MACOS
+  installWakeHandler({});
+#endif
+
   // Stop network monitoring
   if (m_networkMonitor) {
     m_networkMonitor->stopMonitoring();
@@ -502,6 +511,55 @@ void MainWindow::resetCore()
   m_coreProcess.restart();
 }
 
+void MainWindow::handleMacWake()
+{
+#ifdef Q_OS_MACOS
+  if (m_wakeRestartPending || !Settings::value(Settings::Client::RestartOnWake).toBool() ||
+      m_coreProcess.mode() != CoreMode::Client || !m_coreProcess.isStarted()) {
+    return;
+  }
+
+  m_wakeRestartPending = true;
+  qInfo("macOS wake detected; scheduling client core restart");
+  QTimer::singleShot(2000, this, [this] {
+    m_wakeRestartPending = false;
+    if (Settings::value(Settings::Client::RestartOnWake).toBool() && m_coreProcess.mode() == CoreMode::Client &&
+        m_coreProcess.isStarted()) {
+      qInfo("restarting client core after macOS wake");
+      m_coreProcess.restart();
+    }
+  });
+#endif
+}
+
+void MainWindow::checkClientMemoryWatchdog()
+{
+#ifdef Q_OS_MACOS
+  if (m_wakeRestartPending || !Settings::value(Settings::Client::MemoryWatchdog).toBool() ||
+      m_coreProcess.mode() != CoreMode::Client || !m_coreProcess.isStarted()) {
+    return;
+  }
+
+  const auto residentBytes = m_coreProcess.residentMemoryBytes();
+  if (!residentBytes.has_value()) {
+    return;
+  }
+
+  constexpr quint64 bytesPerMiB = 1024 * 1024;
+  const auto limitMb = qMax(256, Settings::value(Settings::Client::MemoryWatchdogLimitMb).toInt());
+  const auto limitBytes = static_cast<quint64>(limitMb) * bytesPerMiB;
+  if (residentBytes.value() < limitBytes) {
+    return;
+  }
+
+  qWarning(
+      "client core memory watchdog reached %llu MiB (limit: %d MiB); restarting",
+      static_cast<unsigned long long>(residentBytes.value() / bytesPerMiB), limitMb
+  );
+  m_coreProcess.restart();
+#endif
+}
+
 void MainWindow::showMyFingerprint()
 {
   FingerprintDialog fingerprintDialog(this, m_fingerprint);
@@ -707,6 +765,7 @@ void MainWindow::setupTrayIcon()
   trayMenu->insertSeparator(m_actionMinimize);
   trayMenu->insertSeparator(m_actionTrayQuit);
   m_trayIcon->setContextMenu(trayMenu);
+  m_trayIcon->setToolTip(kAppName);
 
   setTrayIcon();
   m_trayIcon->show();
@@ -750,16 +809,29 @@ void MainWindow::setTrayIcon()
 {
   static const auto fallbackPath = QStringLiteral(":/icons/%1-%2/apps/64/%3");
 
+  const bool symbolic = Settings::value(Settings::Gui::SymbolicTrayIcon).toBool();
   QString themeIcon = kRevFqdnName;
-  if (!Settings::value(Settings::Gui::SymbolicTrayIcon).toBool()) {
+  if (symbolic)
+    themeIcon.append(QStringLiteral("-symbolic"));
+
+#if defined(Q_OS_LINUX)
+  // Status notifier hosts outside a Flatpak sandbox can resolve an icon name
+  // to a stale or incomplete host-side cache. Sending the embedded icon makes
+  // registration self-contained and keeps the full Deskflow mark visible.
+  auto embeddedIcon = QIcon(fallbackPath.arg(kAppId, iconMode(), themeIcon));
+  if (symbolic)
+    embeddedIcon.setIsMask(true);
+  m_trayIcon->setIcon(embeddedIcon);
+  return;
+#endif
+
+  if (!symbolic) {
     if (deskflow::platform::isMac())
       m_trayIcon->setIcon(QIcon::fromTheme(themeIcon));
     else
       m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, QStringLiteral("dark"), themeIcon)));
     return;
   }
-
-  themeIcon.append(QStringLiteral("-symbolic"));
 
   if (deskflow::platform::isWindows()) {
     QSettings settings(

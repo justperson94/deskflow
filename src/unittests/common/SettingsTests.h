@@ -21,6 +21,7 @@ private Q_SLOTS:
   void tlsDir();
   void tlsTrustedServersDb();
   void tlsTrustedClientsDb();
+  void trayIconDefault();
   void checkValidSettings();
   void checkCleanScreenName();
   void checkCleanScreenName_LongName();

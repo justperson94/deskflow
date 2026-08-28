@@ -268,16 +268,23 @@ jobs:
               cmake --build build --config Release -j8 --target package
             else
               cmake --build build --config Release -j8
+              package_succeeded=false
               for i in $(seq 1 5); do
-                cmake --build build --config Release -j8 --target package 2>&1
-                if [ $? -eq 0 ]; then
+                if cmake --build build --config Release -j8 --target package 2>&1; then
                   echo "Package successful"
+                  package_succeeded=true
                   break
-                else
-                  echo "Package attempt $i failed"
-                  sleep 1
                 fi
+
+                echo "Package attempt $i failed"
+                hdiutil detach "/Volumes/Deskflow" -force 2>/dev/null || true
+                sleep 2
               done
+
+              if [ "$package_succeeded" != true ]; then
+                echo "Package failed after 5 attempts"
+                exit 1
+              fi
             fi
           else
             cmake --build build --config Release -j8

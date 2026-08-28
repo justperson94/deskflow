@@ -169,6 +169,17 @@ QString Settings::cleanComputerName(const QString &name)
 
 QVariant Settings::defaultValue(const QString &key)
 {
+  if (key == Gui::SymbolicTrayIcon) {
+#ifdef Q_OS_LINUX
+    // Linux status notifier hosts do not render symbolic icons consistently,
+    // especially when the app is sandboxed. Prefer the embedded colorful icon
+    // so the tray entry is recognizable on first launch.
+    return false;
+#else
+    return true;
+#endif
+  }
+
   if (m_defaultFalseValues.contains(key))
     return false;
 
@@ -212,6 +223,12 @@ QVariant Settings::defaultValue(const QString &key)
 
   if (key == Client::YScrollScale || key == Client::XScrollScale)
     return 1.0;
+
+  if (key == Client::MemoryWatchdogLimitMb)
+    return 1024;
+
+  if (key == Client::ClipboardReceiveLimitMb)
+    return 100;
 
   if (key == Server::Protocol)
     return networkProtocolToOption(NetworkProtocol::Barrier);

@@ -6,6 +6,8 @@
 add_library(client STATIC
   Client.cpp
   Client.h
+  RemoteLogOutputter.cpp
+  RemoteLogOutputter.h
   ServerProxy.cpp
   ServerProxy.h
 )

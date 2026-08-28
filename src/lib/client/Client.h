@@ -17,6 +17,7 @@
 #include "net/NetworkAddress.h"
 
 #include <climits>
+#include <deque>
 #include <string>
 
 class Event;
@@ -211,11 +212,13 @@ private:
   void handleOutputError();
   void handleDisconnected();
   void handleDisconnectRequested(const Event &event);
+  void handleRemoteLogSending(const Event &event);
   void handleShapeChanged();
   void handleClipboardGrabbed(const Event &event);
   void handleHello();
   void handleSuspend();
   void handleResume();
+  void flushRemoteLogs();
   void sendClipboardThread(void *);
   void bindNetworkInterface(IDataSocket *socket) const;
 
@@ -237,12 +240,22 @@ private:
   std::string m_dataClipboard[kClipboardEnd];
   IEventQueue *m_events = nullptr;
   bool m_useSecureNetwork = false;
+  bool m_forwardLogsToServer = false;
   bool m_enableClipboard = true;
   bool m_relativeMouseMoves = false;
   bool m_hasRelativeRestorePosition = false;
   int32_t m_relativeRestoreX = 0;
   int32_t m_relativeRestoreY = 0;
+  size_t m_maximumClipboardReceiveSizeLimit = 0;
   size_t m_maximumClipboardReceiveSize = 0;
   size_t m_maximumClipboardSize = INT_MAX;
   size_t m_resolvedAddressesCount = 0;
+  int16_t m_negotiatedProtocolMinor = 0;
+
+  struct RemoteLogEntry
+  {
+    uint8_t level;
+    std::string message;
+  };
+  std::deque<RemoteLogEntry> m_pendingRemoteLogs;
 };

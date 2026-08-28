@@ -13,6 +13,8 @@
 
 #if defined(Q_OS_MACOS)
 #include "OSXHelpers.h"
+
+#include <libproc.h>
 #endif
 
 #ifdef Q_OS_LINUX
@@ -209,6 +211,27 @@ void CoreProcess::applyLogLevel()
     qDebug() << "setting daemon log level:" << Settings::logLevelText();
     m_daemonIpcClient->sendLogLevel(Settings::logLevelText());
   }
+}
+
+std::optional<quint64> CoreProcess::residentMemoryBytes() const
+{
+#if defined(Q_OS_MACOS)
+  if (!m_process || m_process->state() == QProcess::NotRunning) {
+    return std::nullopt;
+  }
+
+  proc_taskinfo taskInfo{};
+  const auto pid = static_cast<int>(m_process->processId());
+  const auto bytesRead = proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &taskInfo, sizeof(taskInfo));
+  if (bytesRead != static_cast<int>(sizeof(taskInfo))) {
+    qWarning("could not read resident memory for core process %d", pid);
+    return std::nullopt;
+  }
+
+  return static_cast<quint64>(taskInfo.pti_resident_size);
+#else
+  return std::nullopt;
+#endif
 }
 
 void CoreProcess::startForegroundProcess(const QStringList &args)

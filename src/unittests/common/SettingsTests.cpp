@@ -51,6 +51,15 @@ void SettingsTests::tlsTrustedClientsDb()
   QVERIFY(Settings::tlsTrustedClientsDb().endsWith(m_expectedTlsClientDB));
 }
 
+void SettingsTests::trayIconDefault()
+{
+#ifdef Q_OS_LINUX
+  QCOMPARE(Settings::defaultValue(Settings::Gui::SymbolicTrayIcon).toBool(), false);
+#else
+  QCOMPARE(Settings::defaultValue(Settings::Gui::SymbolicTrayIcon).toBool(), true);
+#endif
+}
+
 void SettingsTests::checkValidSettings()
 {
   QSignalSpy spy(Settings::instance(), &Settings::settingsChanged);

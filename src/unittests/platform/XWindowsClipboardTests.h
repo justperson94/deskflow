@@ -18,6 +18,10 @@ class XWindowsClipboardTests : public QObject
 private Q_SLOTS:
   // Test are run in order top to bottom
   void defaultCtor();
+  void extendedBitmapHeader();
+  void bitmapGapIsRemoved();
+  void pngRoundTrip();
+  void malformedBitmapIsRejected();
   // Tests only work on X Windows
 #if !WINAPI_LIBEI && !WINAPI_PORTAL
   void initTestCase();

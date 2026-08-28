@@ -69,6 +69,7 @@ public:
   {
     return m_connectionState;
   }
+  std::optional<quint64> residentMemoryBytes() const;
 
   // setters
   void setAddress(const QString &address)

@@ -22,8 +22,10 @@
 
 namespace {
 std::function<bool()> s_shouldQuit;
+std::function<void()> s_didWake;
 IMP s_originalShouldTerminate = nullptr;
 BOOL s_isSystemShuttingDown = NO;
+id s_wakeObserver = nil;
 } // namespace
 
 void requestOSXNotificationPermission()
@@ -154,4 +156,22 @@ void installQuitHandler(std::function<bool()> shouldQuit)
                                                                 Q_UNUSED(note)
                                                                 s_isSystemShuttingDown = YES;
                                                               }];
+}
+
+void installWakeHandler(std::function<void()> didWake)
+{
+  s_didWake = std::move(didWake);
+  if (s_wakeObserver != nil) {
+    return;
+  }
+
+  s_wakeObserver = [[[NSWorkspace sharedWorkspace] notificationCenter] addObserverForName:NSWorkspaceDidWakeNotification
+                                                                                   object:nil
+                                                                                    queue:[NSOperationQueue mainQueue]
+                                                                               usingBlock:^(NSNotification *note) {
+                                                                                 Q_UNUSED(note)
+                                                                                 if (s_didWake) {
+                                                                                   s_didWake();
+                                                                                 }
+                                                                               }];
 }

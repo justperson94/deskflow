@@ -44,6 +44,10 @@ OSXClipboard::OSXClipboard() : m_time(0), m_pboard(nullptr)
 OSXClipboard::~OSXClipboard()
 {
   clearConverters();
+  if (m_pboard != nullptr) {
+    CFRelease(m_pboard);
+    m_pboard = nullptr;
+  }
 }
 
 bool OSXClipboard::empty()
@@ -212,9 +216,6 @@ std::string OSXClipboard::get(Format format) const
 
 void OSXClipboard::clearConverters()
 {
-  if (m_pboard == nullptr)
-    return;
-
   for (ConverterList::iterator index = m_converters.begin(); index != m_converters.end(); ++index) {
     delete *index;
   }
