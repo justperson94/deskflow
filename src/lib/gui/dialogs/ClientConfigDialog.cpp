@@ -63,7 +63,9 @@ void ClientConfigDialog::initConnections() const
   connect(ui->cbMemoryWatchdog, &QCheckBox::toggled, ui->sbMemoryWatchdogLimit, &QSpinBox::setEnabled);
   connect(ui->sbMemoryWatchdogLimit, &QSpinBox::valueChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
   connect(ui->sbClipboardReceiveLimit, &QSpinBox::valueChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
-  connect(ui->cbForwardLogsToServer, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
+  connect(
+      ui->cbForwardLogsToServer, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons
+  );
   connect(ui->cbLanguageSync, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
   connect(ui->cbYScrollInvert, &QCheckBox::checkStateChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
   connect(ui->sbYScrollScale, &QDoubleSpinBox::valueChanged, this, &ClientConfigDialog::setButtonBoxEnabledButtons);
